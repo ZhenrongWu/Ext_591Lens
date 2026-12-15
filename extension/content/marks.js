@@ -2,17 +2,24 @@
   const lens = globalThis.Lens591;
   const CARD_SELECTOR = '.list-wrapper .item[data-id]';
   const state = { disliked: {}, viewed: {} };
+  const changed = { disliked: false, viewed: false };
 
   const ready = chrome.storage.local.get({ disliked: {}, viewed: {} }).then(stored => {
-    state.disliked = stored.disliked;
-    state.viewed = stored.viewed;
+    if (!changed.disliked) state.disliked = stored.disliked;
+    if (!changed.viewed) state.viewed = stored.viewed;
   });
   lens.loading.push(ready);
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    if (changes.disliked) state.disliked = changes.disliked.newValue ?? {};
-    if (changes.viewed) state.viewed = changes.viewed.newValue ?? {};
+    if (changes.disliked) {
+      changed.disliked = true;
+      state.disliked = changes.disliked.newValue ?? {};
+    }
+    if (changes.viewed) {
+      changed.viewed = true;
+      state.viewed = changes.viewed.newValue ?? {};
+    }
     lens.schedule();
   });
 
@@ -89,6 +96,7 @@
       const id = card.dataset.id;
       const disliked = enabled && Boolean(state.disliked[id]);
       card.classList.toggle('lens591-disliked', disliked);
+      if (disliked && lens.settings.hideDisliked) lens.hide(card, 'disliked');
       const button = dislikeButton(card, enabled);
       if (button) button.textContent = disliked ? '取消不喜歡' : '不喜歡';
       lens.setBadge(card, 'viewed', enabled && state.viewed[id] ? '看過' : null);

@@ -27,6 +27,21 @@ h2 {
   cursor: pointer;
 }
 
+.switch.sub {
+  padding-left: 16px;
+  font-size: 13px;
+  color: #616161;
+}
+
+.switch:has(input:disabled) {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.switch input:disabled {
+  cursor: default;
+}
+
 .switch input {
   position: relative;
   width: 36px;

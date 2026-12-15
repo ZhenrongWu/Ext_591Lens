@@ -27,6 +27,7 @@
       ],
       "js": [
         "content/lens.js",
+        "content/notice.js",
         "content/poster.js",
         "content/duplicates.js",
         "content/marks.js",

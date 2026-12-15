@@ -1,4 +1,4 @@
-const DEFAULT_SETTINGS = { duplicates: true, marks: true, poster: true };
+const DEFAULT_SETTINGS = { duplicates: true, marks: true, poster: true, hideDisliked: false };
 
 const switches = [...document.querySelectorAll('input[role="switch"]')];
 const list = document.getElementById('disliked-list');
@@ -6,12 +6,20 @@ const empty = document.getElementById('disliked-empty');
 const viewedCount = document.getElementById('viewed-count');
 const clearViewed = document.getElementById('clear-viewed');
 
+let settings = { ...DEFAULT_SETTINGS };
+let disliked = {};
+const changed = new Set();
+
 const renderSettings = stored => {
-  const settings = { ...DEFAULT_SETTINGS, ...stored };
-  for (const input of switches) input.checked = Boolean(settings[input.name]);
+  settings = { ...DEFAULT_SETTINGS, ...stored };
+  for (const input of switches) {
+    input.checked = Boolean(settings[input.name]);
+    input.disabled = input.name === 'hideDisliked' && !settings.marks;
+  }
 };
 
-const renderDisliked = disliked => {
+const renderDisliked = stored => {
+  disliked = stored;
   const entries = Object.entries(disliked).sort(([, a], [, b]) => (b.markedAt ?? 0) - (a.markedAt ?? 0));
   list.replaceChildren(
     ...entries.map(([id, mark]) => {
@@ -45,29 +53,31 @@ const renderViewed = viewed => {
 clearViewed.addEventListener('click', () => chrome.storage.local.set({ viewed: {} }));
 
 for (const input of switches) {
-  input.addEventListener('change', async () => {
-    const { settings } = await chrome.storage.local.get({ settings: {} });
-    await chrome.storage.local.set({ settings: { ...DEFAULT_SETTINGS, ...settings, [input.name]: input.checked } });
+  input.addEventListener('change', () => {
+    renderSettings({ ...settings, [input.name]: input.checked });
+    chrome.storage.local.set({ settings });
   });
 }
 
-list.addEventListener('click', async event => {
+list.addEventListener('click', event => {
   const button = event.target.closest('button[data-id]');
   if (!button) return;
-  const { disliked } = await chrome.storage.local.get({ disliked: {} });
-  delete disliked[button.dataset.id];
-  await chrome.storage.local.set({ disliked });
+  const remaining = { ...disliked };
+  delete remaining[button.dataset.id];
+  renderDisliked(remaining);
+  chrome.storage.local.set({ disliked: remaining });
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
+  for (const key of Object.keys(changes)) changed.add(key);
   if (changes.settings) renderSettings(changes.settings.newValue ?? {});
   if (changes.disliked) renderDisliked(changes.disliked.newValue ?? {});
   if (changes.viewed) renderViewed(changes.viewed.newValue ?? {});
 });
 
-chrome.storage.local.get({ settings: {}, disliked: {}, viewed: {} }).then(({ settings, disliked, viewed }) => {
-  renderSettings(settings);
-  renderDisliked(disliked);
-  renderViewed(viewed);
+chrome.storage.local.get({ settings: {}, disliked: {}, viewed: {} }).then(stored => {
+  if (!changed.has('settings')) renderSettings(stored.settings);
+  if (!changed.has('disliked')) renderDisliked(stored.disliked);
+  if (!changed.has('viewed')) renderViewed(stored.viewed);
 });

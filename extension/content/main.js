@@ -13,7 +13,9 @@
     observer.disconnect();
     try {
       for (const card of cards) lens.badges(card);
+      lens.beginHiding();
       for (const feature of lens.features) feature(cards);
+      lens.finishHiding(cards);
     } finally {
       watch();
     }

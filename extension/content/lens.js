@@ -1,8 +1,8 @@
 globalThis.Lens591 ??= {
   features: [],
   loading: [],
-  DEFAULT_SETTINGS: { duplicates: true, marks: true, poster: true },
-  settings: { duplicates: true, marks: true, poster: true },
+  DEFAULT_SETTINGS: { duplicates: true, marks: true, poster: true, hideDisliked: false },
+  settings: { duplicates: true, marks: true, poster: true, hideDisliked: false },
   schedule() {},
 
   badges(card) {
@@ -44,12 +44,18 @@ globalThis.Lens591 ??= {
 
 (() => {
   const lens = globalThis.Lens591;
+  let changed = false;
   const apply = stored => {
     lens.settings = { ...lens.DEFAULT_SETTINGS, ...stored };
   };
-  lens.loading.push(chrome.storage.local.get({ settings: {} }).then(({ settings }) => apply(settings)));
+  lens.loading.push(
+    chrome.storage.local.get({ settings: {} }).then(({ settings }) => {
+      if (!changed) apply(settings);
+    }),
+  );
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.settings) return;
+    changed = true;
     apply(changes.settings.newValue ?? {});
     lens.schedule();
   });

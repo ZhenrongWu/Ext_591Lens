@@ -7,8 +7,6 @@
     ['仲介', 2],
   ];
 
-  let showAll = false;
-
   const text = (root, selector) => root.querySelector(selector)?.textContent.trim() ?? '';
   const number = value => Number(value.replace(/[^\d.]/g, ''));
 
@@ -73,40 +71,12 @@
     return duplicates;
   };
 
-  const anchorOf = card => card.closest('.list-wrapper')?.querySelector('main .list-sort') ?? null;
-
-  const renderNotice = (cards, count) => {
-    const existing = document.querySelector('.lens591-notice');
-    if (!count) {
-      existing?.remove();
-      return;
-    }
-    const anchor = anchorOf(cards[0]);
-    if (!anchor) return;
-    const notice = existing ?? document.createElement('div');
-    if (!existing) {
-      notice.className = 'lens591-notice';
-      notice.setAttribute('role', 'status');
-      notice.setAttribute('aria-label', '591Lens');
-      notice.append(document.createElement('span'), document.createElement('button'));
-      notice.lastElementChild.type = 'button';
-      notice.lastElementChild.addEventListener('click', () => {
-        showAll = !showAll;
-        lens.schedule();
-      });
-    }
-    if (notice.previousElementSibling !== anchor) anchor.after(notice);
-    notice.firstElementChild.textContent = showAll ? `已顯示 ${count} 筆重複物件` : `已隱藏 ${count} 筆重複物件`;
-    notice.lastElementChild.textContent = showAll ? '重新隱藏' : '顯示全部';
-  };
-
   lens.features.push(cards => {
     const duplicates = lens.settings.duplicates ? findDuplicates(cards) : new Set();
     for (const card of cards) {
       const duplicate = duplicates.has(card);
-      card.classList.toggle('lens591-hidden', duplicate && !showAll);
+      if (duplicate) lens.hide(card, 'duplicate');
       lens.setBadge(card, 'duplicate', duplicate ? '重複' : null);
     }
-    renderNotice(cards, duplicates.size);
   });
 })();
