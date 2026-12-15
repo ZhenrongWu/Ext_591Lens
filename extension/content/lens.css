@@ -60,3 +60,29 @@
   background: #fff;
   cursor: pointer;
 }
+
+.lens591-badge--viewed {
+  background: #6d4c41;
+}
+
+.lens591-disliked {
+  opacity: 0.4;
+}
+
+.lens591-dislike {
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid #bdbdbd;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 18px;
+  vertical-align: middle;
+  color: #757575;
+  background: #fff;
+  cursor: pointer;
+}
+
+.lens591-dislike:hover {
+  border-color: #757575;
+  color: #424242;
+}

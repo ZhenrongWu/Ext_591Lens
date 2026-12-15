@@ -15,6 +15,7 @@
         "content/lens.js",
         "content/poster.js",
         "content/duplicates.js",
+        "content/marks.js",
         "content/main.js"
       ],
       "css": [
