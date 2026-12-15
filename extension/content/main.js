@@ -1,6 +1,6 @@
 (() => {
   const CARD_SELECTOR = '.list-wrapper .item[data-id]';
-  const { features } = globalThis.Lens591;
+  const lens = globalThis.Lens591;
 
   let scheduled = false;
   let observer;
@@ -12,19 +12,20 @@
     const cards = [...document.querySelectorAll(CARD_SELECTOR)];
     observer.disconnect();
     try {
-      for (const feature of features) feature(cards);
+      for (const card of cards) lens.badges(card);
+      for (const feature of lens.features) feature(cards);
     } finally {
       watch();
     }
   };
 
-  const schedule = () => {
+  lens.schedule = () => {
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(refresh);
   };
 
-  observer = new MutationObserver(schedule);
+  observer = new MutationObserver(lens.schedule);
   watch();
-  schedule();
+  lens.schedule();
 })();
