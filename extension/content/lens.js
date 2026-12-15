@@ -1,1 +1,39 @@
-globalThis.Lens591 ??= { features: [] };
+globalThis.Lens591 ??= {
+  features: [],
+
+  badges(card) {
+    const title = card.querySelector('.item-info-title');
+    if (!title) return null;
+    let group = title.querySelector(':scope > .lens591-badges');
+    if (group && group.dataset.for !== card.dataset.id) {
+      group.remove();
+      group = null;
+    }
+    if (!group) {
+      group = document.createElement('span');
+      group.className = 'lens591-badges';
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', '591Lens');
+      group.dataset.for = card.dataset.id;
+      title.append(group);
+    }
+    return group;
+  },
+
+  setBadge(card, key, text, variant = key) {
+    const group = this.badges(card);
+    if (!group) return;
+    let badge = group.querySelector(`:scope > [data-badge="${key}"]`);
+    if (!text) {
+      badge?.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.dataset.badge = key;
+      group.append(badge);
+    }
+    badge.className = `lens591-badge lens591-badge--${variant}`;
+    badge.textContent = text;
+  },
+};

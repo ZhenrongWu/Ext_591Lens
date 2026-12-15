@@ -1,0 +1,32 @@
+.lens591-badges {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.lens591-badges:empty {
+  display: none;
+}
+
+.lens591-badge {
+  padding: 0 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 18px;
+  color: #fff;
+  background: #8c8c8c;
+}
+
+.lens591-badge--owner {
+  background: #2e7d32;
+}
+
+.lens591-badge--proxy {
+  background: #1565c0;
+}
+
+.lens591-badge--agent {
+  background: #757575;
+}
