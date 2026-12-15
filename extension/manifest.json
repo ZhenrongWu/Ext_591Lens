@@ -26,7 +26,7 @@
         "https://rent.591.com.tw/list*"
       ],
       "js": [
-        "shared/viewed.js",
+        "shared/store.js",
         "content/lens.js",
         "content/notice.js",
         "content/poster.js",
@@ -47,7 +47,7 @@
         "https://rent.591.com.tw/list*"
       ],
       "js": [
-        "shared/viewed.js",
+        "shared/store.js",
         "content/listing-page.js"
       ],
       "run_at": "document_idle"

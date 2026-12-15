@@ -9,7 +9,7 @@ const clearViewed = document.getElementById('clear-viewed');
 let settings = { ...DEFAULT_SETTINGS };
 let disliked = {};
 const changed = new Set();
-const viewedStore = globalThis.Lens591Viewed;
+const stores = globalThis.Lens591Store;
 
 const renderSettings = stored => {
   settings = { ...DEFAULT_SETTINGS, ...stored };
@@ -51,9 +51,10 @@ const renderViewed = viewed => {
   clearViewed.disabled = count === 0;
 };
 
-const refreshViewed = () => viewedStore.load().then(renderViewed);
+const refreshViewed = () => stores.viewed.load().then(renderViewed);
+const refreshDisliked = () => stores.disliked.load().then(renderDisliked);
 
-clearViewed.addEventListener('click', () => viewedStore.clear());
+clearViewed.addEventListener('click', () => stores.viewed.clear());
 
 for (const input of switches) {
   input.addEventListener('change', () => {
@@ -68,19 +69,19 @@ list.addEventListener('click', event => {
   const remaining = { ...disliked };
   delete remaining[button.dataset.id];
   renderDisliked(remaining);
-  chrome.storage.local.set({ disliked: remaining });
+  chrome.storage.local.remove(stores.disliked.key(button.dataset.id));
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   for (const key of Object.keys(changes)) changed.add(key);
   if (changes.settings) renderSettings(changes.settings.newValue ?? {});
-  if (changes.disliked) renderDisliked(changes.disliked.newValue ?? {});
-  if (Object.keys(changes).some(key => viewedStore.idOf(key))) refreshViewed();
+  if (Object.keys(changes).some(key => stores.disliked.idOf(key))) refreshDisliked();
+  if (Object.keys(changes).some(key => stores.viewed.idOf(key))) refreshViewed();
 });
 
-chrome.storage.local.get({ settings: {}, disliked: {} }).then(stored => {
+chrome.storage.local.get({ settings: {} }).then(stored => {
   if (!changed.has('settings')) renderSettings(stored.settings);
-  if (!changed.has('disliked')) renderDisliked(stored.disliked);
 });
+refreshDisliked();
 refreshViewed();

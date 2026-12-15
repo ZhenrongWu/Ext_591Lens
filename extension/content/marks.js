@@ -1,32 +1,33 @@
 (() => {
   const lens = globalThis.Lens591;
   const CARD_SELECTOR = '.list-wrapper .item[data-id]';
-  const viewedStore = globalThis.Lens591Viewed;
+  const stores = globalThis.Lens591Store;
+  const NAMES = ['disliked', 'viewed'];
   const state = { disliked: {}, viewed: {} };
-  const changed = { disliked: false, viewed: new Set() };
+  const changed = { disliked: new Set(), viewed: new Set() };
 
-  const ready = Promise.all([chrome.storage.local.get({ disliked: {} }), viewedStore.load()]).then(([stored, viewed]) => {
-    if (!changed.disliked) state.disliked = stored.disliked;
-    for (const id of changed.viewed) {
-      if (id in state.viewed) viewed[id] = state.viewed[id];
-      else delete viewed[id];
-    }
-    state.viewed = viewed;
+  const ready = Promise.all(NAMES.map(name => stores[name].load())).then(loaded => {
+    NAMES.forEach((name, index) => {
+      const entries = loaded[index];
+      for (const id of changed[name]) {
+        if (id in state[name]) entries[id] = state[name][id];
+        else delete entries[id];
+      }
+      state[name] = entries;
+    });
   });
   lens.loading.push(ready);
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    if (changes.disliked) {
-      changed.disliked = true;
-      state.disliked = changes.disliked.newValue ?? {};
-    }
     for (const [storageKey, change] of Object.entries(changes)) {
-      const id = viewedStore.idOf(storageKey);
-      if (!id) continue;
-      changed.viewed.add(id);
-      if (change.newValue === undefined) delete state.viewed[id];
-      else state.viewed[id] = change.newValue;
+      for (const name of NAMES) {
+        const id = stores[name].idOf(storageKey);
+        if (!id) continue;
+        changed[name].add(id);
+        if (change.newValue === undefined) delete state[name][id];
+        else state[name][id] = change.newValue;
+      }
     }
     lens.schedule();
   });
@@ -36,15 +37,17 @@
   const toggleDislike = async card => {
     await ready;
     const id = card.dataset.id;
-    const disliked = { ...state.disliked };
-    if (disliked[id]) delete disliked[id];
-    else {
-      const latest = Math.max(0, ...Object.values(disliked).map(mark => mark.markedAt ?? 0));
-      disliked[id] = { title: titleOf(card), markedAt: Math.max(Date.now(), latest + 1) };
+    const key = stores.disliked.key(id);
+    if (state.disliked[id]) {
+      delete state.disliked[id];
+      lens.schedule();
+      await chrome.storage.local.remove(key);
+      return;
     }
-    state.disliked = disliked;
+    const latest = Math.max(0, ...Object.values(state.disliked).map(mark => mark.markedAt ?? 0));
+    state.disliked[id] = { title: titleOf(card), markedAt: Math.max(Date.now(), latest + 1) };
     lens.schedule();
-    await chrome.storage.local.set({ disliked });
+    await chrome.storage.local.set({ [key]: state.disliked[id] });
   };
 
   const markViewed = async card => {
@@ -54,7 +57,7 @@
     if (state.viewed[id]) return;
     state.viewed[id] = Date.now();
     lens.schedule();
-    await chrome.storage.local.set({ [viewedStore.key(id)]: state.viewed[id] });
+    await chrome.storage.local.set({ [stores.viewed.key(id)]: state.viewed[id] });
   };
 
   const dislikeButton = (card, enabled) => {
