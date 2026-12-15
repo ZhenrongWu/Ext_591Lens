@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "591Lens",
+  "version": "0.1.0",
+  "description": "讓 591 租屋列表更乾淨好找：隱藏重複物件、標記不喜歡的物件、分出屋主與仲介。",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://rent.591.com.tw/list*"],
+      "js": ["content/lens.js", "content/main.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
