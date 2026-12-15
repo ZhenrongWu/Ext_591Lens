@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#ef6c00"/>
+  <circle cx="56" cy="56" r="30" fill="none" stroke="#fff" stroke-width="12"/>
+  <line x1="78" y1="78" x2="104" y2="104" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+  <path class="house" d="M56 40 L72 54 H67 V70 H45 V54 H40 Z" fill="#fff"/>
+</svg>
