@@ -1,5 +1,9 @@
 globalThis.Lens591 ??= {
   features: [],
+  loading: [],
+  DEFAULT_SETTINGS: { duplicates: true, marks: true, poster: true },
+  settings: { duplicates: true, marks: true, poster: true },
+  schedule() {},
 
   badges(card) {
     const title = card.querySelector('.item-info-title');
@@ -37,3 +41,16 @@ globalThis.Lens591 ??= {
     badge.textContent = text;
   },
 };
+
+(() => {
+  const lens = globalThis.Lens591;
+  const apply = stored => {
+    lens.settings = { ...lens.DEFAULT_SETTINGS, ...stored };
+  };
+  lens.loading.push(chrome.storage.local.get({ settings: {} }).then(({ settings }) => apply(settings)));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !changes.settings) return;
+    apply(changes.settings.newValue ?? {});
+    lens.schedule();
+  });
+})();

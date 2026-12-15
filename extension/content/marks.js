@@ -1,14 +1,13 @@
 (() => {
   const lens = globalThis.Lens591;
   const CARD_SELECTOR = '.list-wrapper .item[data-id]';
-  const state = { loaded: false, disliked: {}, viewed: {} };
+  const state = { disliked: {}, viewed: {} };
 
   const ready = chrome.storage.local.get({ disliked: {}, viewed: {} }).then(stored => {
     state.disliked = stored.disliked;
     state.viewed = stored.viewed;
-    state.loaded = true;
-    lens.schedule();
   });
+  lens.loading.push(ready);
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
@@ -24,7 +23,10 @@
     const id = card.dataset.id;
     const disliked = { ...state.disliked };
     if (disliked[id]) delete disliked[id];
-    else disliked[id] = { title: titleOf(card), markedAt: Date.now() };
+    else {
+      const latest = Math.max(0, ...Object.values(disliked).map(mark => mark.markedAt ?? 0));
+      disliked[id] = { title: titleOf(card), markedAt: Math.max(Date.now(), latest + 1) };
+    }
     state.disliked = disliked;
     lens.schedule();
     await chrome.storage.local.set({ disliked });
@@ -32,6 +34,7 @@
 
   const markViewed = async card => {
     await ready;
+    if (!lens.settings.marks) return;
     const id = card.dataset.id;
     if (state.viewed[id]) return;
     state.viewed = { ...state.viewed, [id]: Date.now() };
@@ -39,10 +42,14 @@
     await chrome.storage.local.set({ viewed: state.viewed });
   };
 
-  const dislikeButton = card => {
+  const dislikeButton = (card, enabled) => {
     const title = card.querySelector('.item-info-title');
     if (!title) return null;
     let button = title.querySelector(':scope > .lens591-dislike');
+    if (!enabled) {
+      button?.remove();
+      return null;
+    }
     if (!button) {
       button = document.createElement('button');
       button.type = 'button';
@@ -77,14 +84,14 @@
   document.addEventListener('auxclick', onOpen, true);
 
   lens.features.push(cards => {
-    if (!state.loaded) return;
+    const enabled = lens.settings.marks;
     for (const card of cards) {
       const id = card.dataset.id;
-      const disliked = Boolean(state.disliked[id]);
+      const disliked = enabled && Boolean(state.disliked[id]);
       card.classList.toggle('lens591-disliked', disliked);
-      const button = dislikeButton(card);
+      const button = dislikeButton(card, enabled);
       if (button) button.textContent = disliked ? '取消不喜歡' : '不喜歡';
-      lens.setBadge(card, 'viewed', state.viewed[id] ? '看過' : null);
+      lens.setBadge(card, 'viewed', enabled && state.viewed[id] ? '看過' : null);
     }
   });
 })();

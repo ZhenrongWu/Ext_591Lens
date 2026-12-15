@@ -22,10 +22,13 @@
   lens.schedule = () => {
     if (scheduled) return;
     scheduled = true;
-    requestAnimationFrame(refresh);
+    if (document.hidden) setTimeout(refresh, 0);
+    else requestAnimationFrame(refresh);
   };
 
   observer = new MutationObserver(lens.schedule);
-  watch();
-  lens.schedule();
+  Promise.all(lens.loading).then(() => {
+    watch();
+    lens.schedule();
+  });
 })();

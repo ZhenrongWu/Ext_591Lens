@@ -6,6 +6,10 @@
   "permissions": [
     "storage"
   ],
+  "action": {
+    "default_title": "591Lens",
+    "default_popup": "popup/popup.html"
+  },
   "content_scripts": [
     {
       "matches": [

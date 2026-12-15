@@ -9,7 +9,9 @@
 
   globalThis.Lens591.features.push(cards => {
     for (const card of cards) {
-      const role = ROLES.find(({ prefix }) => posterOf(card).startsWith(prefix));
+      const role = globalThis.Lens591.settings.poster
+        ? ROLES.find(({ prefix }) => posterOf(card).startsWith(prefix))
+        : undefined;
       globalThis.Lens591.setBadge(card, 'poster', role?.prefix, role?.variant);
     }
   });

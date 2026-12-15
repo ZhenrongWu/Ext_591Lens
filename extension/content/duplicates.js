@@ -101,7 +101,7 @@
   };
 
   lens.features.push(cards => {
-    const duplicates = findDuplicates(cards);
+    const duplicates = lens.settings.duplicates ? findDuplicates(cards) : new Set();
     for (const card of cards) {
       const duplicate = duplicates.has(card);
       card.classList.toggle('lens591-hidden', duplicate && !showAll);
