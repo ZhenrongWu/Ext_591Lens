@@ -37,6 +37,18 @@
         "content/lens.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://rent.591.com.tw/*"
+      ],
+      "exclude_matches": [
+        "https://rent.591.com.tw/list*"
+      ],
+      "js": [
+        "content/listing-page.js"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }
