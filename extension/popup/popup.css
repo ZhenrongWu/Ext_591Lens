@@ -93,7 +93,19 @@ h2 {
   white-space: nowrap;
 }
 
-.disliked button {
+.viewed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.viewed p {
+  margin: 0;
+}
+
+.disliked button,
+.viewed button {
   flex-shrink: 0;
   padding: 0 8px;
   border: 1px solid #bdbdbd;
@@ -103,4 +115,10 @@ h2 {
   color: #757575;
   background: #fff;
   cursor: pointer;
+}
+
+.viewed button:disabled {
+  border-color: #e0e0e0;
+  color: #bdbdbd;
+  cursor: default;
 }
